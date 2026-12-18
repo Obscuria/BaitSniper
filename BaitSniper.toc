@@ -1,0 +1,15 @@
+## Interface: 16001
+## Title: BaitSniper (Goonberg plugin)
+## Notes: Watches consumables/reagents/trade goods and lets you buy underpriced "bait" listings with one keybind.
+## Version: 0.6.0
+## SavedVariables: BaitSniperDB
+## Dependencies: GoonbergTerminal
+## OptionalDeps: AuctionMaster, TradeSkillMaster, Auctionator
+Core.lua
+Price.lua
+Sales.lua
+Strategy.lua
+Journal.lua
+Scanner.lua
+UI.lua
+GoonbergTab.lua

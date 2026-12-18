@@ -1,0 +1,5 @@
+<Bindings>
+  <Binding name="BAITSNIPER_BUY" category="ADDONS">
+    BaitSniper_BuyPressed()
+  </Binding>
+</Bindings>

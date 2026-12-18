@@ -1,0 +1,50 @@
+# Publishes a GitHub Release whenever "## Version:" in BaitSniper.toc changes.
+# On every push to main: if there's no release for that version yet, build
+# BaitSniper-<version>.zip (one folder, BaitSniper/, with the addon's files) and publish
+# it, which also creates the v<version> tag. WowUp updates the addon from these releases.
+name: Release
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read version
+        id: v
+        run: |
+          VERSION=$(sed -n 's/^## Version: *//p' BaitSniper.toc | tr -d '\r')
+          if [ -z "$VERSION" ]; then echo "No '## Version:' in BaitSniper.toc" >&2; exit 1; fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+      - name: Check for an existing release
+        id: exists
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "v${{ steps.v.outputs.version }}" >/dev/null 2>&1; then
+            echo "found=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "found=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Package
+        if: steps.exists.outputs.found == 'false'
+        run: |
+          mkdir -p dist/BaitSniper
+          cp BaitSniper.toc Bindings.xml *.lua dist/BaitSniper/
+          cd dist
+          zip -qr "BaitSniper-${{ steps.v.outputs.version }}.zip" BaitSniper
+      - name: Publish release
+        if: steps.exists.outputs.found == 'false'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION="${{ steps.v.outputs.version }}"
+          # this version's section of CHANGELOG.md ("## 0.6.0" up to the next "## ")
+          NOTES=$(awk "/^## ${VERSION}( |\$)/{f=1;next} /^## /{f=0} f" CHANGELOG.md)
+          gh release create "v${VERSION}" "dist/BaitSniper-${VERSION}.zip" \
+            --target "$GITHUB_SHA" --title "BaitSniper ${VERSION}" \
+            --notes "${NOTES:-BaitSniper ${VERSION}}"
