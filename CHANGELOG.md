@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.6.1
+- Icon in the game's AddOns list (a spyglass).
+
 ## 0.6.0
 - Hunt mode: pressing BUY with no deal checks right away, so pressing repeatedly buys a bait on the next press (like Goonberg's quick-buy key). Click a row to hunt only that item.
 - A deal older than 2 seconds is re-checked before buying.
