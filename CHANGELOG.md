@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.2
+- The tab and the small popup now show the last check: which item, and how many seconds ago. Each BUY-key press in hunt mode updates it.
+- With `/bsnipe debug` on, every hunt press says in chat which item it checks, the cheapest price found, or that the AH is busy and the check is queued.
+- A hunt press with an empty watchlist now says so.
+
 ## 0.6.1
 - Icon in the game's AddOns list (a spyglass).
 

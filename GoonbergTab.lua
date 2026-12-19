@@ -294,6 +294,10 @@ function Tab:Refresh()
   else
     statusText = "Idle"
   end
+  local lr = ns.lastResult
+  if lr and ns.ahOpen then
+    statusText = statusText .. ("  ·  last check: %s %.1fs ago"):format(itemName(lr.id), GetTime() - lr.t)
+  end
   if ns.db.huntMode and ns.ahOpen then
     local target = (self.selected and ns.db.watchlist[self.selected]) and itemName(self.selected) or "whole list"
     statusText = statusText .. "  ·  BUY key hunts: |cffffd100" .. target .. "|r"

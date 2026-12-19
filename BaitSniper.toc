@@ -1,7 +1,7 @@
 ## Interface: 16001
 ## Title: BaitSniper (Goonberg plugin)
 ## Notes: Watches consumables/reagents/trade goods and lets you buy underpriced "bait" listings with one keybind.
-## Version: 0.6.1
+## Version: 0.6.2
 ## IconTexture: Interface\Icons\INV_Misc_Spyglass_03
 ## SavedVariables: BaitSniperDB
 ## Dependencies: GoonbergTerminal

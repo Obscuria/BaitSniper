@@ -58,8 +58,10 @@ local function NextItem()
   return queue[queuePos]
 end
 
-local function SendQuery(itemID)
+local function SendQuery(itemID, why)
   local now = GetTime()
+  ns.lastQuery = { id = itemID, t = now, why = why }
+  if ns.debug and why == "hunt" then ns.Print("hunt: checking " .. (GetItemInfo(itemID) or itemID)) end
   awaiting, awaitingSince, lastQuery = itemID, now, now
   ns.queryTimes = ns.queryTimes or {}
   table.insert(ns.queryTimes, now)
@@ -126,6 +128,10 @@ local function ProcessResults(itemID)
   end
 
   if results[1] and ns.lastSeen then ns.lastSeen[itemID] = { min = results[1].unitPrice, t = time() } end
+  ns.lastResult = { id = itemID, t = GetTime(), min = results[1] and results[1].unitPrice }
+  if ns.debug and ns.lastQuery and ns.lastQuery.why == "hunt" and ns.lastQuery.id == itemID and results[1] then
+    ns.Print(("hunt: %s cheapest %s"):format(GetItemInfo(itemID) or itemID, ns.Money(results[1].unitPrice)))
+  end
   local market, src = ns.GetMarketValue(itemID)
   ns.RecordSample(itemID, results)
   local deal, why, detail = ns.Evaluate(itemID, results, market, src)
@@ -174,7 +180,11 @@ function ns.BuyPressed()
     if ns.huntRequest and C_AuctionHouse.IsThrottledMessageSystemReady() then
       local id = ns.huntRequest
       ns.huntRequest = nil
-      SendQuery(id)
+      SendQuery(id, "hunt")
+    elseif ns.huntRequest and ns.debug then
+      ns.Print("hunt: the AH is busy, checking " .. (GetItemInfo(ns.huntRequest) or ns.huntRequest) .. " as soon as it's free")
+    elseif not ns.huntRequest then
+      ns.Print("hunt: the watchlist is empty")
     end
     ns.UpdateUI()
     return
@@ -297,7 +307,7 @@ C_Timer.NewTicker(0.1, function()
   if ns.huntRequest and C_AuctionHouse.IsThrottledMessageSystemReady() then
     local id = ns.huntRequest
     ns.huntRequest = nil
-    SendQuery(id)
+    SendQuery(id, "hunt")
     return
   end
 

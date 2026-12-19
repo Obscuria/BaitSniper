@@ -67,7 +67,9 @@ function ns.UpdateUI()
   end
   if not frame:IsShown() then return end
   toggle:SetText(ns.scanning and "Stop" or "Start")
-  status:SetText(ns.scanning and ("|cff00ff00scanning|r " .. ns.CountWatch() .. " items") or "|cff888888idle|r")
+  local lr = ns.lastResult
+  status:SetText((ns.scanning and ("|cff00ff00scanning|r " .. ns.CountWatch() .. " items") or "|cff888888idle|r")
+    .. (lr and ("  ·  %s %.1fs ago"):format(GetItemInfo(lr.id) or lr.id, GetTime() - lr.t) or ""))
   local d = ns.deal
   if not d then
     icon:SetTexture(nil)
